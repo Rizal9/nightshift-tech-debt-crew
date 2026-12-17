@@ -18,8 +18,10 @@ WeMakeDevs pakai email GitHub-nya (17 Des ~11:37 WIB); pengingat register 20:28 
   `Rizal9_nightshift-tech-debt-crew`, Automatic Analysis. Analisis pertama selesai:
   quality gate **Not computed** (terhitung di analisis berikutnya), Security 2 open
   issues rating C, Reliability 0 A, Maintainability 0 A, duplikasi 0%.
-- 2 issue diperbaiki lokal + dites (salinan terpisah, run tidak diganggu), menunggu
-  analisis berikutnya setelah push untuk konfirmasi gate:
+- 2 issue diperbaiki lokal + dites (salinan terpisah, run tidak diganggu), commit
+  `1680c3d` di-push ke main. Analisis berikutnya (17 Des ~11:53 WIB) terverifikasi
+  via API publik: **quality gate OK (PASS)**, open issues **0**, semua kondisi gate OK
+  (security/reliability/maintainability rating 1, duplikasi 0,0%, hotspots reviewed 100%):
   1. `githubactions:S7637` — action di `.github/workflows/sonar.yml` dipin ke full
      commit SHA (checkout v4 + sonarqube-scan-action v6).
   2. `javascript:S4036` — binary `tirion` tidak lagi dicari via PATH; hanya
@@ -39,6 +41,6 @@ WeMakeDevs pakai email GitHub-nya (17 Des ~11:37 WIB); pengingat register 20:28 
 - Pantau: `tail -f ~/workspace/nightshift/runs/nightshift-2026-12-17/log.jsonl`
 
 ## Berikutnya
-1. Cek quality gate SonarQube setelah analisis pasca-push (target PASS, 0 security issue).
+1. Quality gate SonarQube sudah PASS + 0 open issue (17 Des ~11:53 WIB); jaga tetap hijau di push berikutnya.
 2. Setelah run selesai (~17:38 WIB): commit fix sample + log run ke repo, cek gate SonarQube PASS.
 3. Demo video ≤3 menit + form feedback + submit sebelum 24 Des 01:29 WIB.
