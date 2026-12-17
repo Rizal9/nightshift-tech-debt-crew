@@ -17,7 +17,8 @@
  */
 import { spawnSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { homedir } from "node:os";
+import { dirname, isAbsolute, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   AgentWorkflowRunner,
@@ -53,6 +54,21 @@ export function createModel(env = process.env) {
     });
   }
   return echoModel("night-model");
+}
+
+/**
+ * Resolve the Tirion binary without searching PATH (Sonar javascript:S4036):
+ * only an explicit absolute TIRION_BIN or fixed install locations are used,
+ * so a writable directory on PATH can never shadow the real binary.
+ */
+export function resolveTirionBin(env = process.env) {
+  const candidates = [
+    ...(env.TIRION_BIN && isAbsolute(env.TIRION_BIN) ? [env.TIRION_BIN] : []),
+    join(env.HOME || homedir(), ".local", "bin", "tirion"),
+    "/usr/local/bin/tirion",
+    "/usr/bin/tirion"
+  ];
+  return candidates.find((candidate) => existsSync(candidate)) ?? null;
 }
 
 const SAFE_FIXES = {
@@ -97,8 +113,10 @@ export function createTools(runDir, env = process.env) {
       const before = readFileSync(file, "utf8");
       let engine = "local-transform";
       if (env.USE_TIRION === "1") {
-        const run = spawnSync("tirion", ["--prompt", `Fix SonarQube issue ${issueKey} (${fix}) in ${component}. Make the smallest safe change, then stop.`],
-          { cwd: ROOT, encoding: "utf8", timeout: 10 * 60_000 });
+        const tirionBin = resolveTirionBin(env);
+        if (!tirionBin) throw new Error("tirion binary not found in fixed locations; set TIRION_BIN to its absolute path");
+        const run = spawnSync(tirionBin, ["--prompt", `Fix SonarQube issue ${issueKey} (${fix}) in ${component}. Make the smallest safe change, then stop.`],
+          { cwd: ROOT, encoding: "utf8", timeout: 10 * 60_000, env: { ...env, PATH: "/usr/local/bin:/usr/bin:/bin" } });
         if (run.status !== 0) throw new Error(`tirion exited ${run.status}: ${(run.stderr ?? "").slice(0, 300)}`);
         engine = "tirion";
       } else {
