@@ -58,9 +58,14 @@ node src/night-crew.mjs --hours 6
 
 - **Tirion** (Sonar) — main build tool; also invoked headless by the fixer.
   Model via a custom OpenAI-compatible provider profile.
-- **Omega** (Future AGI) — `@future-agi/omega-core` workflow, agents,
-  checkpoint/resume. Cookbook 39 (crash-safe workflow) and 41 (nightly
-  scheduled agent) were the references.
+- **Omega** (Future AGI) — `@future-agi/omega-core`, `@future-agi/omega-sdk`
+  and `@future-agi/omega-memory` from npm (never the `@omega` scope).
+  Two agents work together: **Triage** picks the safe fix, **Reporter**
+  writes the morning report. Progress is checkpointed to disk after every
+  superstep, so a restarted process resumes from its last saved step, and
+  every step lands in the timestamped `runs/<run-id>/log.jsonl`.
+  Cookbook 39 (crash-safe workflow) and 41 (nightly scheduled agent) from
+  github.com/future-agi/omega were the references.
 - **SonarQube Cloud** — issue source + quality gate (free for public repos).
 - Muse (Meta AI) assisted with scaffolding and verification; Tirion wrote
   the architecture doc and is the fixer engine in the loop.
