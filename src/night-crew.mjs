@@ -38,7 +38,13 @@ const queue = issues.filter((i) => i.safe && !state.done.includes(i.key));
 state.skipped = issues.filter((i) => !i.safe).map((i) => i.key);
 
 const model = createModel();
-const deadline = Date.now() + hours * 3600_000;
+// Persist the deadline so a resume after a crash/restart does not restart
+// the full shift clock and push the finish time back on every restart.
+if (!state.deadlineAt) {
+  state.deadlineAt = new Date(Date.now() + hours * 3600_000).toISOString();
+  saveState();
+}
+const deadline = Date.parse(state.deadlineAt);
 logLine(runDir, { agent: "driver", event: state.cycle ? "resume" : "start", runId, cycle: state.cycle, queued: queue.map((i) => i.key) });
 console.log(`night crew ${runId}: ${queue.length} safe fix(es) queued, model=${model.id}, run dir runs/${runId}`);
 
