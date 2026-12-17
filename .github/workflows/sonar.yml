@@ -1,0 +1,16 @@
+name: SonarQube Cloud
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  sonar:
+    if: ${{ vars.SONAR_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: SonarSource/sonarqube-scan-action@v6
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
