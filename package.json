@@ -1,0 +1,22 @@
+{
+  "name": "tech-debt-night-crew",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Omega agent crew that works the SonarQube tech-debt queue overnight, hands safe fixes to Tirion, and only merges behind a green quality gate.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "node src/night-crew.mjs",
+    "demo": "node src/night-crew.mjs --demo",
+    "test": "node --test test/pull-the-plug.test.mjs",
+    "reset-demo": "cp fixtures/legacy.js.orig sample/src/legacy.js"
+  },
+  "dependencies": {
+    "@future-agi/omega-core": "^1.4.2",
+    "@future-agi/omega-memory": "^1.4.2",
+    "@future-agi/omega-sdk": "^1.4.2"
+  }
+}
